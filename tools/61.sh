@@ -10,8 +10,10 @@
 #   61.sh        USA + EUR translated WADs, then the JPN WAD (if its base exists)
 #   61.sh JPN    only the JPN WAD: the untouched Japanese Platinum WAD with just
 #                00000001.app replaced by the appl.py-patched DOL (RC24 server,
-#                SDHC, Classic/GameCube controller support) and the TMD moved
+#                SDHC, plus controller support with --controller) and the TMD moved
 #                to IOS58 for SDHC.  No translation, no 00000004/5 rebuild.
+#   Add --controller to any of the above to also patch in Classic Controller /
+#   GameCube controller support (off by default).
 #
 if [ "$(id -u)" -eq 0 ] && id caddy >/dev/null 2>&1; then
     chown -R caddy:caddy /opt/ranch || true
@@ -33,7 +35,12 @@ DATE_SUFFIX="$(date +"%Y-%m-%d_%H%M%p")"
 LOCALES=(USA EUR)
 ASH_COMPRESS=0
 RECOMPRESS_LZX=0
-TARGET="$(echo "${1:-ALL}" | tr '[:lower:]' '[:upper:]')"
+# --controller (anywhere in the args) also patches in Classic/GameCube controller support
+CONTROLLER=""; ARGS=()
+for a in "$@"; do
+    case "$a" in --controller) CONTROLLER="--controller" ;; *) ARGS+=("$a") ;; esac
+done
+TARGET="$(echo "${ARGS[0]:-ALL}" | tr '[:lower:]' '[:upper:]')"
 JPN_BASE_WAD="$TOOLS_DIR/Minna no Pokemon Bokujou - Platina Taiouban (Japan) (WiiWare).wad"
 JPN_BUILD_DIR="$TOOLS_DIR/Minna no Pokemon Bokujou - Platina Taiouban (Japan) (WiiWare)"
 
@@ -41,7 +48,7 @@ cd "$(dirname "$0")/.." || true
 
 case "$TARGET" in
     ALL|JPN) ;;
-    *) echo "ERROR: unknown target '$TARGET' (expected nothing or JPN)"; exit 1 ;;
+    *) echo "ERROR: unknown target '$TARGET' (expected nothing or JPN, plus optional --controller)"; exit 1 ;;
 esac
 
 # Fail early if a needed base WAD is missing
@@ -68,7 +75,7 @@ build_jpn() {
     sharpii WAD -u "$JPN_BASE_WAD" "$JPN_BUILD_DIR"
 
     lzx -d "$JPN_BUILD_DIR/00000001.app" "$JPN_BUILD_DIR/00000001.app.dec" || true
-    python3 "$TMPDIR/tools/appl.py" JPN "$JPN_BUILD_DIR/00000001.app.dec"
+    python3 "$TMPDIR/tools/appl.py" JPN "$JPN_BUILD_DIR/00000001.app.dec" $CONTROLLER
     mv "$JPN_BUILD_DIR/00000001.app.dec" "$JPN_BUILD_DIR/00000001.app"
     rm -f "$JPN_BUILD_DIR/00000001.app.dec.bak"
     if [ "$RECOMPRESS_LZX" -eq 1 ]; then
@@ -167,7 +174,7 @@ for LOCALE in "${LOCALES[@]}"; do
 
     # Decompress and patch 00000001.app
     lzx -d "$BUILD_DIR/00000001.app" "$BUILD_DIR/00000001.app.dec" || true
-    python3 "$TMPDIR/tools/appl.py" "$LOCALE" "$BUILD_DIR/00000001.app.dec"
+    python3 "$TMPDIR/tools/appl.py" "$LOCALE" "$BUILD_DIR/00000001.app.dec" $CONTROLLER
     mv "$BUILD_DIR/00000001.app.dec" "$BUILD_DIR/00000001.app" || true
     if [ "$RECOMPRESS_LZX" -eq 1 ]; then
         lzx -evb "$BUILD_DIR/00000001.app" "$BUILD_DIR/00000001.app.enc" || true

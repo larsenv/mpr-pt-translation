@@ -53,7 +53,10 @@ on the T-Eng one. Any region other than `EUR` skips the EUR dialog payload.
 
 ## Classic Controller and GameCube controller
 
-`appl.py` also lets you play with a **Classic Controller** (on any Wii Remote) or a
+**Opt-in:** builds do not include this unless you run `61.sh --controller` (or
+`61.sh JPN --controller`).
+
+`appl.py --controller` also lets you play with a **Classic Controller** (on any Wii Remote) or a
 **GameCube controller** (in the port with the same number as the player). The
 GameCube controller works without any Wii Remote connected. A real Wii Remote
 keeps working as before, and pointing it takes the cursor back from the stick.
