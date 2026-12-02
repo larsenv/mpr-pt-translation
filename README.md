@@ -56,6 +56,9 @@ on the T-Eng one. Any region other than `EUR` skips the EUR dialog payload.
 **Opt-in:** builds do not include this unless you run `61.sh --controller` (or
 `61.sh JPN --controller`).
 
+**SDHC is opt-in too:** the SDHC addressing patch and the move to IOS58 are only
+included with `61.sh --sdhc` (flags combine: `61.sh JPN --sdhc --controller`).
+
 `appl.py --controller` also lets you play with a **Classic Controller** (on any Wii Remote) or a
 **GameCube controller** (in the port with the same number as the player). The
 GameCube controller works without any Wii Remote connected. A real Wii Remote
